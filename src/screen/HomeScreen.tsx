@@ -6,25 +6,46 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { fetchMeetings } from '../redux/slices/schedule';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../App';
+import { RootStackParamList } from '../navigation/AppNavigator';
+import Icon from 'react-native-vector-icons/Feather';
+import { logout } from '../redux/slices/auth';
+import { persistor } from '../redux/store';
 
 const HomeScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
-
   const dispatch = useAppDispatch();
+
   const { data, loading } = useAppSelector((state) => state.schedule);
   const { userEmail } = useAppSelector((state) => state.auth);
 
   useEffect(() => {
     dispatch(fetchMeetings());
   }, [dispatch]);
+
+  const handleLogout = () => {
+    Alert.alert('Konfirmasi Logout', 'Apakah Anda yakin ingin keluar?', [
+      { text: 'Batal', style: 'cancel' },
+      {
+        text: 'Logout',
+        style: 'destructive',
+        onPress: async () => {
+          dispatch(logout());
+          await persistor.purge(); // bersihkan redux-persist
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+          });
+        },
+      },
+    ]);
+  };
 
   const renderMeetingCard = ({
     waktu_mulai,
@@ -57,13 +78,22 @@ const HomeScreen: React.FC = () => {
     >
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>Y</Text>
+        <View style={styles.userInfo}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>
+              {userEmail ? userEmail.charAt(0).toUpperCase() : 'U'}
+            </Text>
+          </View>
+          <View>
+            <Text style={styles.name}>{userEmail || 'User'}</Text>
+            <Text style={styles.role}>Web Developer</Text>
+          </View>
         </View>
-        <View>
-          <Text style={styles.name}>{userEmail}</Text>
-          <Text style={styles.role}>Web Developer</Text>
-        </View>
+
+        {/* Tombol Logout */}
+        <TouchableOpacity onPress={handleLogout} style={styles.logoutButton}>
+          <Icon name="log-out" size={22} color="#fff" />
+        </TouchableOpacity>
       </View>
 
       {/* Title */}
@@ -84,11 +114,11 @@ const HomeScreen: React.FC = () => {
         )}
       </View>
 
-      {/* Flat Bottom Navigation (bg putih) */}
+      {/* Bottom Navigation */}
       <View style={styles.bottomNav}>
         <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('BookedRoom')}>
           <Text style={[styles.navIcon, styles.activeIcon]}>📅</Text>
-          <Text style={[styles.navLabel]}>Jadwal</Text>
+          <Text style={styles.navLabel}>Jadwal</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Booking')}>
@@ -111,7 +141,12 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 35,
+  },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   avatar: {
     width: 64,
@@ -128,6 +163,11 @@ const styles = StyleSheet.create({
     fontSize: 28,
     color: '#fff',
     fontWeight: '700',
+  },
+  logoutButton: {
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    padding: 10,
+    borderRadius: 8,
   },
   name: {
     fontSize: 20,
@@ -174,7 +214,7 @@ const styles = StyleSheet.create({
   bottomNav: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    backgroundColor: '#FFFFFF', // ✅ putih
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 0.6,
     borderColor: '#DDD',
     paddingVertical: 14,
@@ -196,15 +236,5 @@ const styles = StyleSheet.create({
   },
   activeIcon: {
     color: '#007AFF',
-  },
-  activeText: {
-    color: '#007AFF',
-    fontWeight: '600',
-  },
-  footerText: {
-    fontSize: 12,
-    color: '#e0e0e0',
-    textAlign: 'center',
-    marginBottom: 8,
   },
 });

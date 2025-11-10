@@ -11,12 +11,12 @@ import {
 import Icon from 'react-native-vector-icons/Feather';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../App';
 import LinearGradient from 'react-native-linear-gradient';
 import { useAppSelector } from '../redux/hooks';
 
 // Import DateTimePicker native
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import { RootStackParamList } from '../navigation/AppNavigator';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 

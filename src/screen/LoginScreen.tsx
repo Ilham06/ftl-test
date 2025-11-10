@@ -11,9 +11,9 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../App';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { loginUser } from '../redux/slices/auth';
+import { RootStackParamList } from '../navigation/AppNavigator';
 
 type LoginNavProp = NativeStackNavigationProp<RootStackParamList, 'Login'>;
 
