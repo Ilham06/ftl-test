@@ -3,16 +3,18 @@ import { persistReducer, persistStore } from 'redux-persist';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import authReducer from './slices/auth';
 import scheduleReducer from './slices/schedule'
+import bookingReducer from './slices/booking';
 
 const rootReducer = combineReducers({
   auth: authReducer,
   schedule: scheduleReducer,
+  booking: bookingReducer,
 });
 
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  whitelist: ['auth'], // hanya auth yang disimpan
+  whitelist: ['auth', 'booking'], 
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

@@ -14,6 +14,8 @@ import StepsDetail from './src/screen/StepDetail';
 import WelcomeScreen from './src/screen/WellcomeScreen';
 import LoginScreen from './src/screen/LoginScreen';
 import HomeScreen from './src/screen/HomeScreen';
+import BookingScreen from './src/screen/BookingScreen';
+import BookedRoomScreen from './src/screen/BookedRoomScreen';
 
 export type RootStackParamList = {
   Welcome: undefined;
@@ -22,6 +24,8 @@ export type RootStackParamList = {
   HeartRateDetail: undefined;
   StepsDetail: undefined;
   Home: undefined;
+  Booking: undefined;
+  BookedRoom: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -39,6 +43,8 @@ const App: React.FC = () => {
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Booking" component={BookingScreen} options={{headerShown: true}} />
+            <Stack.Screen name="BookedRoom" component={BookedRoomScreen} options={{headerShown: true}} />
 
             {/* 🧭 Halaman existing */}
             <Stack.Screen name="Dashboard" component={Dashboard} />

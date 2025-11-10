@@ -10,8 +10,14 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { fetchMeetings } from '../redux/slices/schedule';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../../App';
 
 const HomeScreen: React.FC = () => {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+
   const dispatch = useAppDispatch();
   const { data, loading } = useAppSelector((state) => state.schedule);
   const { userEmail } = useAppSelector((state) => state.auth);
@@ -80,12 +86,12 @@ const HomeScreen: React.FC = () => {
 
       {/* Flat Bottom Navigation (bg putih) */}
       <View style={styles.bottomNav}>
-        <TouchableOpacity style={styles.navItem}>
+        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('BookedRoom')}>
           <Text style={[styles.navIcon, styles.activeIcon]}>📅</Text>
-          <Text style={[styles.navLabel, styles.activeText]}>Jadwal</Text>
+          <Text style={[styles.navLabel]}>Jadwal</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.navItem}>
+        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Booking')}>
           <Text style={styles.navIcon}>✏️</Text>
           <Text style={styles.navLabel}>Booking</Text>
         </TouchableOpacity>
