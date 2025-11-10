@@ -1,34 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  StatusBar,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../App';
+import { useAppDispatch, useAppSelector } from '../redux/hooks';
+import { loginUser } from '../redux/slices/auth';
 
 type LoginNavProp = NativeStackNavigationProp<RootStackParamList, 'Login'>;
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation<LoginNavProp>();
+  const dispatch = useAppDispatch();
+  const { loading, error, isLoggedIn } = useAppSelector((state) => state.auth);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
-    setLoading(true);
+  useEffect(() => {
+    if (isLoggedIn) {
+      navigation.replace('Home'); // atau 'Home' jika route kamu bernama Home
+    }
+  }, [isLoggedIn]);
 
-    // simulasi login (nanti bisa diganti API axios)
-    setTimeout(() => {
-      setLoading(false);
-      navigation.replace('Dashboard');
-    }, 1500);
+  const handleLogin = () => {
+    if (!email || !password) {
+      Alert.alert('Login Gagal', 'Email dan password harus diisi!');
+      return;
+    }
+    dispatch(loginUser({ email, password }));
   };
 
   return (
@@ -38,58 +46,50 @@ const LoginScreen: React.FC = () => {
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
     >
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
-
       <View style={styles.content}>
         <Text style={styles.title}>Ruang Meeting</Text>
-        <Text style={styles.subtitle}>Sign In to Continue</Text>
+        <Text style={styles.subtitle}>Sign In untuk melanjutkan</Text>
 
-        <View style={styles.form}>
-          <TextInput
-            placeholder="Email"
-            placeholderTextColor="#b0c4de"
-            style={styles.input}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            value={email}
-            onChangeText={setEmail}
-          />
-          <TextInput
-            placeholder="Password"
-            placeholderTextColor="#b0c4de"
-            style={styles.input}
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
+        <TextInput
+          placeholder="Email"
+          placeholderTextColor="#b0c4de"
+          style={styles.input}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
 
-          <TouchableOpacity
-            style={styles.buttonContainer}
-            onPress={handleLogin}
-            disabled={loading}
-            activeOpacity={0.85}
-          >
-            <LinearGradient
-              colors={['#ffffff', '#e0e0e0']}
-              style={styles.button}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              {loading ? (
-                <ActivityIndicator color="#007AFF" />
-              ) : (
-                <Text style={styles.buttonText}>Sign In</Text>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
-        </View>
+        <TextInput
+          placeholder="Password"
+          placeholderTextColor="#b0c4de"
+          style={styles.input}
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
 
         <TouchableOpacity
-          onPress={() => navigation.navigate('Welcome')}
-          style={styles.backLink}
+          style={[styles.buttonContainer, loading && { opacity: 0.7 }]}
+          onPress={handleLogin}
+          activeOpacity={0.85}
+          disabled={loading}
         >
-          <Text style={styles.backText}>← Back to Welcome</Text>
+          <LinearGradient
+            colors={['#ffffff', '#e0e0e0']}
+            style={styles.button}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          >
+            {loading ? (
+              <ActivityIndicator color="#007AFF" />
+            ) : (
+              <Text style={styles.buttonText}>Sign In</Text>
+            )}
+          </LinearGradient>
         </TouchableOpacity>
+
+        {error && <Text style={styles.errorText}>{error}</Text>}
       </View>
     </LinearGradient>
   );
@@ -104,30 +104,28 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 32,
-    alignItems: 'center',
   },
   title: {
     fontSize: 30,
     fontWeight: '800',
     color: '#fff',
+    textAlign: 'center',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
     color: '#e8f0fe',
+    textAlign: 'center',
     marginBottom: 40,
   },
-  form: {
-    width: '100%',
-  },
   input: {
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    backgroundColor: 'rgba(255,255,255,0.15)',
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    marginBottom: 16,
-    fontSize: 16,
     color: '#fff',
+    marginBottom: 15,
+    fontSize: 16,
   },
   buttonContainer: {
     shadowColor: '#000',
@@ -147,12 +145,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#007AFF',
   },
-  backLink: {
-    marginTop: 24,
-  },
-  backText: {
-    color: '#fff',
-    fontSize: 15,
-    opacity: 0.8,
+  errorText: {
+    color: '#ffbaba',
+    marginTop: 15,
+    textAlign: 'center',
   },
 });

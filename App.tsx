@@ -1,6 +1,9 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
+import { store, persistor } from './src/redux/store';
 
 // 🧩 Import halaman yang sudah ada
 import Dashboard from './src/components/Dashboard';
@@ -10,6 +13,7 @@ import StepsDetail from './src/screen/StepDetail';
 // 🆕 Import halaman baru
 import WelcomeScreen from './src/screen/WellcomeScreen';
 import LoginScreen from './src/screen/LoginScreen';
+import HomeScreen from './src/screen/HomeScreen';
 
 export type RootStackParamList = {
   Welcome: undefined;
@@ -17,22 +21,33 @@ export type RootStackParamList = {
   Dashboard: undefined;
   HeartRateDetail: undefined;
   StepsDetail: undefined;
+  Home: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const App: React.FC = () => {
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Welcome"
-        screenOptions={{ headerShown: false }}
-      >
-        {/* 🆕 Halaman baru */}
-        <Stack.Screen name="Welcome" component={WelcomeScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName="Welcome"
+            screenOptions={{ headerShown: false }}
+          >
+            {/* 🆕 Halaman baru */}
+            <Stack.Screen name="Welcome" component={WelcomeScreen} />
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Home" component={HomeScreen} />
+
+            {/* 🧭 Halaman existing */}
+            <Stack.Screen name="Dashboard" component={Dashboard} />
+            <Stack.Screen name="HeartRateDetail" component={HeartRateDetail} />
+            <Stack.Screen name="StepsDetail" component={StepsDetail} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </PersistGate>
+    </Provider>
   );
 };
 
